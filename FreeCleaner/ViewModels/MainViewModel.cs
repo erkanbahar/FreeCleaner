@@ -666,6 +666,7 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
         _hasCompletedOnboarding = savedConfig.HasCompletedOnboarding;
         _autoCheckUpdatesOnStartup = savedConfig.AutoCheckUpdatesOnStartup;
         _lastUpdateCheckDate = savedConfig.LastUpdateCheckDate ?? string.Empty;
+        _rememberLastSection = savedConfig.RememberLastSection;
         if (!string.IsNullOrWhiteSpace(savedConfig.DevWorkspacePath) && Directory.Exists(savedConfig.DevWorkspacePath))
             _devWorkspacePath = savedConfig.DevWorkspacePath;
         if (!string.IsNullOrWhiteSpace(savedConfig.GitWorkspacePath) && Directory.Exists(savedConfig.GitWorkspacePath))
@@ -681,6 +682,14 @@ public partial class MainViewModel : INotifyPropertyChanged, IDisposable
         LoadActivityLogs();
 
         PopulateModuleCatalog();
+        if (_rememberLastSection &&
+            !string.IsNullOrWhiteSpace(savedConfig.LastActiveSection) &&
+            !savedConfig.LastActiveSection.StartsWith("CMD:", StringComparison.OrdinalIgnoreCase) &&
+            (savedConfig.LastActiveSection is "Dashboard" or "Settings" or "All" or "System" or "Browsers" or "Apps" ||
+             AllModuleCatalog.Any(m => m.SectionKey.Equals(savedConfig.LastActiveSection, StringComparison.OrdinalIgnoreCase))))
+        {
+            _activeSection = savedConfig.LastActiveSection;
+        }
         var initialFavs = savedConfig.FavoriteSections is { Count: > 0 }
             ? savedConfig.FavoriteSections
             : ["Dashboard", "All", "LiveMonitor", "DiskBench", "WingetUpdater"];

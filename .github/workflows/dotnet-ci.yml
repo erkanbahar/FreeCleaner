@@ -32,7 +32,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $minLineCoverage = 39.0
+          $minLineCoverage = 40.0
           $cov = Get-ChildItem -Path TestResults -Recurse -Filter "coverage.cobertura.xml" -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($cov) {
             [xml]$x = Get-Content $cov.FullName
@@ -70,10 +70,8 @@ jobs:
 
   ui-smoke-test:
     # Opens the real WPF window and visits every section in TR + EN (see scripts/smoke-test.ps1).
-    # Non-blocking until it has a few green runs on hosted Windows runners.
     runs-on: windows-latest
     needs: build-and-test
-    continue-on-error: true
 
     steps:
       - name: Checkout repository
@@ -85,7 +83,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Build application
-        run: dotnet build FreeCleaner/FreeCleaner.csproj --configuration Release
+        run: dotnet build FreeCleaner/FreeCleaner.csproj --configuration Release -p:TreatWarningsAsErrors=true
 
       - name: Run UI smoke test
         shell: pwsh

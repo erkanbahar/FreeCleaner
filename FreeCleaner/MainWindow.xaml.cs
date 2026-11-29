@@ -561,6 +561,9 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(sectionKey) || NavMenuStackPanel is null)
             return;
 
+        foreach (Expander exp in NavMenuStackPanel.Children.OfType<Expander>())
+            exp.Tag = null;
+
         if (sectionKey.Equals("Dashboard", StringComparison.OrdinalIgnoreCase))
         {
             ClearSearchIfPinnedHidden(PinnedDashboardContainer);
@@ -583,6 +586,7 @@ public partial class MainWindow : Window
             if (targetRb is null)
                 continue;
 
+            exp.Tag = "Active";
             if ((exp.Visibility != Visibility.Visible || targetRb.Visibility != Visibility.Visible) &&
                 !string.IsNullOrWhiteSpace(NavSearchTextBox?.Text))
             {

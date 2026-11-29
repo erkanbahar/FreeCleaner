@@ -188,7 +188,7 @@ public class V52UpgradesTests
     {
         var summary = new CleanSummaryResult { SkippedFilesCount = 6, InUseCount = 3, AccessDeniedCount = 2 };
         Assert.Equal(
-            "3 files in use • 2 files need administrator rights • 1 files skipped",
+            "3 files in use • 2 files need administrator rights • 1 file skipped",
             CleanupPlanSummary.DescribeSkipped(summary, "en-US"));
         Assert.Equal(string.Empty, CleanupPlanSummary.DescribeSkipped(new CleanSummaryResult(), "en-US"));
 

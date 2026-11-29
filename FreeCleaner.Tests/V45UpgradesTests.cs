@@ -256,7 +256,7 @@ public class V45UpgradesTests
     {
         string repoRoot = FindRepoRoot();
         string version = AppUpdateService.CurrentVersion;
-        Assert.Equal("5.2.1", version);
+        Assert.Equal("5.3.0", version);
 
         string[] governanceFiles =
         [

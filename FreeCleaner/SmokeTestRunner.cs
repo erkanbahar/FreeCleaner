@@ -18,7 +18,7 @@ namespace FreeCleaner;
 /// Dialogs are answered "No"/"Cancel" automatically and settings/logs go to a temporary data folder,
 /// so nothing is deleted and the user's real settings are never touched.
 /// </summary>
-internal static class SmokeTestRunner
+public static class SmokeTestRunner
 {
     private static readonly List<string> UnhandledExceptions = [];
 
@@ -49,6 +49,17 @@ internal static class SmokeTestRunner
         }
 
         AppStoragePathsService.SetProcessDataDirectoryOverride(isolated);
+        try
+        {
+            CleanerConfigData cfg = ExclusionAndSettingsService.Load();
+            cfg.HasCompletedOnboarding = true;
+            cfg.AutoCheckUpdatesOnStartup = false;
+            ExclusionAndSettingsService.Save(cfg);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Defaults are handled on MainViewModel too.
+        }
         return isolated;
     }
 
@@ -64,13 +75,14 @@ internal static class SmokeTestRunner
         if (options.Screenshots)
             Directory.CreateDirectory(screensDir);
 
+        vm.HasCompletedOnboarding = true;
         string originalLanguage = vm.SelectedLanguage;
         var sectionKeys = new List<string> { "Dashboard" };
         sectionKeys.AddRange(vm.AllModuleCatalog.Select(m => m.SectionKey));
         sectionKeys.AddRange(window.LazySectionKeys);
         sectionKeys.Add("Settings");
         sectionKeys = sectionKeys
-            .Where(k => !string.IsNullOrWhiteSpace(k))
+            .Where(k => !string.IsNullOrWhiteSpace(k) && !k.StartsWith("CMD:", StringComparison.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 

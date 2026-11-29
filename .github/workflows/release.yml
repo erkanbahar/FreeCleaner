@@ -62,7 +62,7 @@ jobs:
         shell: pwsh
         run: |
           $tag = $env:GITHUB_REF_NAME
-          if ([string]::IsNullOrWhiteSpace($tag)) { $tag = "v5.2.1" }
+          if ([string]::IsNullOrWhiteSpace($tag)) { $tag = "v5.3.0" }
           $ver = $tag.TrimStart('v', 'V')
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           New-Item -ItemType Directory -Force -Path release_usb | Out-Null
@@ -78,20 +78,34 @@ jobs:
           $usbZipPath = "dist/FreeCleaner-Portable-USB-win-x64-$tag.zip"
           Compress-Archive -Path "release_usb/FreeCleaner.exe","release_usb/portable.flag" -DestinationPath $usbZipPath -Force
 
-          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) {
-            choco install innosetup -y --no-progress | Out-Null
-          }
-          $setupOut = "dist/FreeCleaner-Setup-win-x64-$tag.exe"
-          if (Test-Path $iscc) {
-            # OutputDirPath is relative to installer\FreeCleaner.iss (= <repo>\dist). Do not pass /O: it is relative to the
-            # working directory and previously wrote the installer outside dist\, so it was never uploaded.
-            & $iscc "/DMyAppVersion=$ver" "/DSourceExe=..\release_out\FreeCleaner.exe" "/DOutputDirPath=..\dist" "installer\FreeCleaner.iss"
-            if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
-            $builtSetup = Get-ChildItem "dist/FreeCleaner-Setup-win-x64-*.exe" | Select-Object -First 1
-            if ($builtSetup -and $builtSetup.FullName -ne (Join-Path (Resolve-Path "dist").Path (Split-Path -Leaf $setupOut))) {
-              Move-Item -Path $builtSetup.FullName -Destination $setupOut -Force
+          function Resolve-IsccPath {
+            $cmd = Get-Command iscc -ErrorAction SilentlyContinue
+            if ($cmd -and (Test-Path $cmd.Source)) { return $cmd.Source }
+            foreach ($candidate in @(
+              "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+              "C:\Program Files\Inno Setup 6\ISCC.exe"
+            )) {
+              if (Test-Path $candidate) { return $candidate }
             }
+            return $null
+          }
+
+          $iscc = Resolve-IsccPath
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress | Out-Null
+            $iscc = Resolve-IsccPath
+          }
+          if (-not $iscc) { throw "ISCC.exe not found after installation." }
+
+          $srcExeAbs = (Resolve-Path "release_out\FreeCleaner.exe").Path
+          $distAbs = (Resolve-Path "dist").Path
+          $setupOut = "dist/FreeCleaner-Setup-win-x64-$tag.exe"
+          # OutputDirPath is relative to installer\FreeCleaner.iss (overridden explicitly with absolute path). Do not pass /O.
+          & $iscc "/DMyAppVersion=$ver" "/DSourceExe=$srcExeAbs" "/DOutputDirPath=$distAbs" "installer\FreeCleaner.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          $builtSetup = Get-ChildItem "dist/FreeCleaner-Setup-win-x64-*.exe" | Select-Object -First 1
+          if ($builtSetup -and $builtSetup.FullName -ne (Join-Path $distAbs (Split-Path -Leaf $setupOut))) {
+            Move-Item -Path $builtSetup.FullName -Destination $setupOut -Force
           }
           # Releases are immutable: fail instead of publishing a release without the installer.
           if (-not (Test-Path $setupOut)) { throw "Setup installer was not produced: $setupOut" }
@@ -114,9 +128,12 @@ jobs:
           $wingetStage = "dist/winget"
           New-Item -ItemType Directory -Force -Path $wingetStage | Out-Null
           $exeHashUpper = $exeHash.ToUpperInvariant()
+          $arm64ZipHashUpper = $arm64ZipHash.ToUpperInvariant()
           foreach ($manifest in Get-ChildItem "installer/winget/*.yaml") {
             $content = (Get-Content -Path $manifest.FullName -Raw -Encoding UTF8) `
               -replace 'REPLACE_WITH_RELEASE_SHA256', $exeHashUpper `
+              -replace 'REPLACE_WITH_ARM64_ZIP_SHA256', $arm64ZipHashUpper `
+              -replace 'FreeCleaner-Portable-win-arm64-v\d+\.\d+\.\d+\.zip', "FreeCleaner-Portable-win-arm64-$tag.zip" `
               -replace '(?m)^PackageVersion:\s*\d+\.\d+\.\d+', "PackageVersion: $ver" `
               -replace '/releases/download/v\d+\.\d+\.\d+/', "/releases/download/$tag/" `
               -replace '/releases/tag/v\d+\.\d+\.\d+', "/releases/tag/$tag"

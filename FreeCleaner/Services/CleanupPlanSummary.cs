@@ -20,7 +20,7 @@ public static class CleanupPlanSummary
             return string.Empty;
 
         string T(string tr, string en) => LocalizationService.GetText(tr, en, language);
-        string FileCount(int n) => T($"{n:N0} dosya", $"{n:N0} files");
+        string FileCount(int n) => T($"{n:N0} dosya", n == 1 ? "1 file" : $"{n:N0} files");
 
         var groups = items
             .GroupBy(i => i.RuleName)
@@ -74,12 +74,24 @@ public static class CleanupPlanSummary
 
         var parts = new List<string>();
         if (summary.InUseCount > 0)
-            parts.Add(T($"{summary.InUseCount:N0} dosya kullanımda", $"{summary.InUseCount:N0} files in use"));
+        {
+            parts.Add(T(
+                $"{summary.InUseCount:N0} dosya kullanımda",
+                summary.InUseCount == 1 ? "1 file in use" : $"{summary.InUseCount:N0} files in use"));
+        }
         if (summary.AccessDeniedCount > 0)
-            parts.Add(T($"{summary.AccessDeniedCount:N0} dosya yönetici yetkisi istiyor", $"{summary.AccessDeniedCount:N0} files need administrator rights"));
+        {
+            parts.Add(T(
+                $"{summary.AccessDeniedCount:N0} dosya yönetici yetkisi istiyor",
+                summary.AccessDeniedCount == 1 ? "1 file needs administrator rights" : $"{summary.AccessDeniedCount:N0} files need administrator rights"));
+        }
         int other = summary.SkippedFilesCount - summary.InUseCount - summary.AccessDeniedCount;
         if (other > 0)
-            parts.Add(T($"{other:N0} dosya atlandı", $"{other:N0} files skipped"));
+        {
+            parts.Add(T(
+                $"{other:N0} dosya atlandı",
+                other == 1 ? "1 file skipped" : $"{other:N0} files skipped"));
+        }
         return string.Join(" • ", parts);
     }
 
@@ -92,16 +104,21 @@ public static class CleanupPlanSummary
         var parts = new List<string>();
         if (notes.SkippedRecentTempFiles > 0)
         {
+            string formattedBytes = CleanerRule.FormatBytes(notes.SkippedRecentTempBytes);
             parts.Add(T(
-                $"Son 24 saatte yazılmış {notes.SkippedRecentTempFiles:N0} geçici dosya ({CleanerRule.FormatBytes(notes.SkippedRecentTempBytes)}) korundu",
-                $"{notes.SkippedRecentTempFiles:N0} temp files written in the last 24 hours ({CleanerRule.FormatBytes(notes.SkippedRecentTempBytes)}) were kept"));
+                $"Son 24 saatte yazılmış {notes.SkippedRecentTempFiles:N0} geçici dosya ({formattedBytes}) korundu",
+                notes.SkippedRecentTempFiles == 1
+                    ? $"1 temp file written in the last 24 hours ({formattedBytes}) was kept"
+                    : $"{notes.SkippedRecentTempFiles:N0} temp files written in the last 24 hours ({formattedBytes}) were kept"));
         }
         int adminPaths = notes.SkippedAdminOnlyPaths.Distinct(StringComparer.OrdinalIgnoreCase).Count();
         if (adminPaths > 0)
         {
             parts.Add(T(
                 $"{adminPaths} sistem klasörü yönetici yetkisi gerektirdiği için taranmadı",
-                $"{adminPaths} system folders were not scanned because they require administrator rights"));
+                adminPaths == 1
+                    ? "1 system folder was not scanned because it requires administrator rights"
+                    : $"{adminPaths} system folders were not scanned because they require administrator rights"));
         }
         return string.Join(" • ", parts);
     }

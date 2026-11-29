@@ -1,16 +1,16 @@
-# FreeCleaner Pro v5.2 (.NET 10 WPF)
+# FreeCleaner Pro v5.3 (.NET 10 WPF)
 
 [![FreeCleaner .NET 10 CI](https://github.com/erkanbahar/FreeCleaner/actions/workflows/dotnet-ci.yml/badge.svg)](https://github.com/erkanbahar/FreeCleaner/actions/workflows/dotnet-ci.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10.0--windows-512BD4?logo=dotnet)
 ![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011%20(x64%20%7C%20arm64)-0078D6?logo=windows)
 ![Modules](https://img.shields.io/badge/Modules-57%20Tools-10B981)
-![Tests](https://img.shields.io/badge/Tests-141%20Passing-22C55E)
+![Tests](https://img.shields.io/badge/Tests-156%20Passing-22C55E)
 ![Language](https://img.shields.io/badge/Language-English%20%7C%20T%C3%BCrk%C3%A7e-38BDF8)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 > 🌐 **Language / Dil:** [English](#english) • [Türkçe](#türkçe) • 📋 [Changelog](CHANGELOG.md) • 🔏 [Code signing policy](CODE_SIGNING_POLICY.md) • 🔒 [Privacy policy](PRIVACY.md)
 
-**Download / İndir:** [GitHub Releases](https://github.com/erkanbahar/FreeCleaner/releases/latest) — `FreeCleaner-Portable-win-x64-*.zip` / `FreeCleaner-Portable-win-arm64-*.zip` (portable), `FreeCleaner-Portable-USB-win-x64-*.zip` (USB, `portable.flag`) or `FreeCleaner.exe`; the `FreeCleaner-Setup-win-x64-*.exe` installer is attached starting with the next release (v5.2.0 shipped without it). Free and open source (MIT); verify downloads with `SHA256SUMS.txt`.
+**Download / İndir:** [GitHub Releases](https://github.com/erkanbahar/FreeCleaner/releases/latest) — `FreeCleaner-Setup-win-x64-*.exe` (Windows Installer), `FreeCleaner-Portable-win-x64-*.zip` / `FreeCleaner-Portable-win-arm64-*.zip` (portable), `FreeCleaner-Portable-USB-win-x64-*.zip` (USB, `portable.flag`), or `FreeCleaner.exe`. Free and open source (MIT); verify downloads with `SHA256SUMS.txt`.
 
 ---
 
@@ -18,7 +18,13 @@
 
 **FreeCleaner Pro** is a comprehensive, **57-module** Windows system maintenance, disk recovery, performance optimization, security/privacy, and developer utility suite built with **.NET 10 (`net10.0-windows`)** and **WPF (Modern Fluent UI)** — with **zero third-party UI dependencies**.
 
-### What's New in v5.2
+### What's New in v5.3
+
+- **🛠️ Installer Recovery & Winget ARM64:** Fixed `release.yml` Setup `.exe` delivery + added resilient `ISCC.exe` path discovery, clean plain-text `installer/PRIVACY.txt`, and native `Architecture: arm64` portable ZIP support in Winget manifests.
+- **🧭 Architecture-Aware Updater & Navigation UX:** `AppUpdateService` now selects `win-arm64` vs `win-x64` packages matching `ProcessArchitecture`; added Fluent `←` / `→` title-bar navigation buttons, "Restore last visited module on startup" (`RememberLastSection`), collapsed active-category indicator dots, and `ObserveBackgroundTask` fault logging.
+- **🛡️ `CleanerEngine` & Blocking UI Smoke Test:** Added accurate `RecycleBinHelper` error classification, `ReparsePoint` + age checks in empty folder cleanup, `SpecialFolder.CommonApplicationData` resolution, strict `-p:TreatWarningsAsErrors=true` + isolated `SmokeTestRunner`, **156 / 156 passing tests**, and a **40.0%** CI coverage gate.
+
+#### Highlighted from v5.2
 
 - **🧹 Safer temp cleaning:** Temp files written in the last 24 hours (and freshly created empty temp folders) are kept, because they usually belong to programs that are still running. On by default — **Settings → Cleanup Safety**.
 - **🛡️ No more "phantom" totals:** Without administrator rights, locations under `%WINDIR%` and the machine-wide error reports (`%ProgramData%\Microsoft\Windows\WER`) are skipped; the rule shows **Requires administrator** instead of counting files that can't be deleted.
@@ -50,7 +56,7 @@ See the [Changelog](CHANGELOG.md) for all versions.
 - **🖼️ Perceptual Similar Photo Finder (`dHash`), 📸 EXIF Scrubber & 🗂️ Smart Folder Organizer:** Clusters rotated/EXIF-tagged burst photos via `LockBits` 64-bit `dHash` (`SimilarPhotoFinderService`), strips GPS/EXIF metadata pixel-safely, and organizes Downloads / Desktop folders with one-click Undo.
 - **📈 Live CPU / RAM & Network Sparkline Monitor:** 1-second Win32 `GetSystemTimes` + `NetworkInterface` telemetry with sparkline charts and top-10 memory consumers.
 - **⌨️ 100% Runtime Bilingual UI (`57/57` Views + `CleanerRule` + Tray + Themed Dialogs), `SystemAuto` Theme & Accessibility:** Live switching across `SystemAuto` (synced dynamically with Windows Light/Dark mode via `AppsUseLightTheme`), `ObsidianNeon`, `MidnightViolet`, `EmeraldMatrix`, and `FluentLight` themes; full `en-US` / `tr-TR` translation across **all 57/57 Lazy Views**, all 20 default `CleanerRule` entries/risk labels, injectable theme-adaptive `IUserDialogService` / `ThemedDialogWindow` dialogs (`TranslateDialogTitle`), Command Palette, and System Tray (`Free` vs `Boş`); plus **Window Placement Memory**, Toast overlays, **`F1` Keyboard Shortcuts Guide** (`Ctrl+K`, `Ctrl+F`, `Ctrl+,`, `Ctrl+1..6`, `F5`, `F1`, `Esc`), `IsKeyboardFocused` button/checkbox focus rings, and **`57/57` view `AutomationProperties.Name` screen-reader coverage**.
-- **📦 ReadyToRun Installer, Supply-Chain Security & MIT Governance:** Uses Central Package Management (`Directory.Packages.props` + `Microsoft.Data.Sqlite` `10.0.0`), `AnalysisLevel=latest-recommended` `.NET Analyzers`, `NuGetAudit`, CodeQL analysis, SLSA `attest-build-provenance`, `LibraryImport` + `DllImportSearchPath.System32` Win32 interop, streaming 600K-iteration `FCVAULT2` encryption with memory zeroization, pre/post-VACUUM SQLite `PRAGMA quick_check` integrity guard + backup rollback, crash-safe `AtomicFileStorageService` (with `.bak` recovery across settings, history, organizer, snapshots, storage forecast, and CLI/config exports), background `TickLiveTelemetryAsync`, `FluentLight` brush hygiene, `AsyncRelayCommand` + `IDisposable` cleanup, unified deadlock-free concurrent `SafeProcessRunner`, junction/system-path shredder guards, `[GeneratedRegex]`, global `DataGrid` recycling virtualization, rotating redacted `ErrorLogService`, native `win-x64` & `win-arm64` builds, `installer/FreeCleaner.iss`, `PublishReadyToRun` builds, auto-hashed `FreeCleaner-Winget-Manifests-*.zip`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, **141 passing tests** (Cobertura coverage with a `39%` line-coverage CI floor), a UI smoke test across all sections in both languages, and CI `-p:TreatWarningsAsErrors=true`.
+- **📦 ReadyToRun Installer, Supply-Chain Security & MIT Governance:** Uses Central Package Management (`Directory.Packages.props` + `Microsoft.Data.Sqlite` `10.0.0`), `AnalysisLevel=latest-recommended` `.NET Analyzers`, `NuGetAudit`, CodeQL analysis, SLSA `attest-build-provenance`, `LibraryImport` + `DllImportSearchPath.System32` Win32 interop, streaming 600K-iteration `FCVAULT2` encryption with memory zeroization, pre/post-VACUUM SQLite `PRAGMA quick_check` integrity guard + backup rollback, crash-safe `AtomicFileStorageService` (with `.bak` recovery across settings, history, organizer, snapshots, storage forecast, and CLI/config exports), background `TickLiveTelemetryAsync`, `FluentLight` brush hygiene, `AsyncRelayCommand` + `IDisposable` cleanup, unified deadlock-free concurrent `SafeProcessRunner`, junction/system-path shredder guards, `[GeneratedRegex]`, global `DataGrid` recycling virtualization, rotating redacted `ErrorLogService`, native `win-x64` & `win-arm64` builds, `installer/FreeCleaner.iss`, `PublishReadyToRun` builds, auto-hashed `FreeCleaner-Winget-Manifests-*.zip`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, **156 passing tests** (Cobertura coverage with a `40%` line-coverage CI floor), a UI smoke test across all sections in both languages, and CI `-p:TreatWarningsAsErrors=true`.
 
 ### All Modules (6 Categories • 57 Tools)
 
@@ -156,7 +162,7 @@ See the [Changelog](CHANGELOG.md) for all versions.
 - **.NET 10 SDK** (`net10.0-windows`)
 - **Windows 10 / Windows 11 (x64 & ARM64)**
 
-#### CLI Build & Unit Tests (141 Tests + Coverage)
+#### CLI Build & Unit Tests (156 Tests + Coverage)
 ```powershell
 dotnet restore FreeCleaner.slnx
 dotnet build FreeCleaner.slnx --configuration Release --no-restore -p:TreatWarningsAsErrors=true
@@ -176,10 +182,10 @@ Nothing is deleted: dialogs are answered "No"/"Cancel" automatically and setting
 # Optional ARM64 single-file build, ReadyToRun x64, USB portable + Winget manifest preview:
 .\scripts\Publish-Portable.ps1 -Runtime win-arm64
 .\scripts\Publish-Portable.ps1 -ReadyToRun -IncludePortableFlag -GenerateWingetManifests
-# Optional Inno Setup 6 Windows Installer (dist/FreeCleaner-Setup-win-x64-v5.2.0.exe):
-ISCC.exe /DMyAppVersion=5.2.0 /DSourceExe=..\artifacts\portable\FreeCleaner.exe installer\FreeCleaner.iss
+# Optional Inno Setup 6 Windows Installer (dist/FreeCleaner-Setup-win-x64-v5.3.0.exe):
+ISCC.exe /DMyAppVersion=5.3.0 /DSourceExe=..\artifacts\portable\FreeCleaner.exe installer\FreeCleaner.iss
 ```
-Outputs `artifacts/portable/FreeCleaner.exe` (or `artifacts/portable-arm64/FreeCleaner.exe`). Pushing a `v*` tag (e.g., `git tag -a v5.2.0 -m "FreeCleaner Pro 5.2.0" && git push origin v5.2.0`) triggers `.github/workflows/release.yml` to verify tests, build `PublishReadyToRun` x64 + native ARM64 executables with warnings-as-errors, generate SLSA build provenance attestations, and publish Standard Portable `.zip` (`win-x64` & `win-arm64`), USB (`portable.flag`) `.zip`, Windows Setup `.exe` installer, pre-hashed `FreeCleaner-Winget-Manifests-*.zip`, `FreeCleaner.exe`, and `SHA256SUMS.txt` on GitHub Releases.
+Outputs `artifacts/portable/FreeCleaner.exe` (or `artifacts/portable-arm64/FreeCleaner.exe`). Pushing a `v*` tag (e.g., `git tag -a v5.3.0 -m "FreeCleaner Pro 5.3.0" && git push origin v5.3.0`) triggers `.github/workflows/release.yml` to verify tests, build `PublishReadyToRun` x64 + native ARM64 executables with warnings-as-errors, generate SLSA build provenance attestations, and publish Standard Portable `.zip` (`win-x64` & `win-arm64`), USB (`portable.flag`) `.zip`, Windows Setup `.exe` installer, pre-hashed `FreeCleaner-Winget-Manifests-*.zip`, `FreeCleaner.exe`, and `SHA256SUMS.txt` on GitHub Releases.
 
 ---
 
@@ -197,7 +203,13 @@ Privacy: no telemetry; the only automatic network request is the daily update ch
 
 **FreeCleaner Pro**, **.NET 10 (`net10.0-windows`)** ve **WPF (Modern Fluent UI)** altyapısıyla geliştirilmiş, sıfır üçüncü taraf UI bağımlılığına sahip, **57 modüllü** kapsamlı bir Windows sistem temizleme, disk kurtarma, performans optimizasyonu, güvenlik/gizlilik ve geliştirici bakım paketidir.
 
-### v5.2'deki Yenilikler
+### v5.3'teki Yenilikler
+
+- **🛠️ Kurulum Dosyası Düzeltmesi & Winget ARM64:** `release.yml` Setup `.exe` dağıtımı ve esnek `ISCC.exe` bulma düzeltildi; kurulum öncesi ham Markdown yerine temiz `installer/PRIVACY.txt` ve Winget manifestine yerel `Architecture: arm64` taşınabilir ZIP eklendi.
+- **🧭 Mimariye Duyarlı Güncelleyici & Gezinme UX:** `AppUpdateService` artık `ProcessArchitecture` ile eşleşen `win-arm64`/`win-x64` paketlerini seçer; başlık çubuğuna `←` / `→` gezinme butonları, **Ayarlar → Açılışta son modülle başla** (`RememberLastSection`), kapalı kategoride aktif modül göstergesi ve `ObserveBackgroundTask` hata günlüğü eklendi.
+- **🛡️ `CleanerEngine` & Zorunlu Arayüz Testi:** `RecycleBinHelper` hata sınıflandırması, boş klasör temizliğinde `ReparsePoint` + yaş kontrolü, `SpecialFolder.CommonApplicationData` çözümü, izole `SmokeTestRunner` (onboarding/ağsız), `-p:TreatWarningsAsErrors=true` ile zorunlu `ui-smoke-test` kapısı, **156 / 156 başarılı test** ve **%40.0** CI kapsam tabanı eklendi.
+
+#### v5.2'den Öne Çıkanlar
 
 - **🧹 Daha güvenli geçici dosya temizliği:** Son 24 saatte yazılmış geçici dosyalar (ve yeni oluşturulmuş boş geçici klasörler) korunur; bunlar genellikle hâlâ çalışan programlara aittir. Varsayılan olarak açık — **Ayarlar → Temizlik Güvenliği**.
 - **🛡️ Yanıltıcı toplamlara son:** Yönetici yetkisi yokken `%WINDIR%` altındaki konumlar ve makine geneli hata raporları (`%ProgramData%\Microsoft\Windows\WER`) taranmaz; silinemeyecek dosyaları saymak yerine kural **Yönetici gerekli** olarak görünür.
@@ -229,7 +241,7 @@ Tüm sürümler için [Değişiklik Günlüğü (CHANGELOG)](CHANGELOG.md).
 - **🖼️ Benzer Fotoğraf Bulucu (`dHash`), 📸 EXIF Temizleyici & 🗂️ Akıllı Klasör Düzenleyici:** `LockBits` 64-bit `dHash` + EXIF yönlendirme normalizasyonuyla seri ve döndürülmüş fotoğrafları düşük bellekle kümeler, EXIF/GPS metaverilerini siler ve İndirilenler / Masaüstü klasörlerini önizleme + tek tıkla Geri Al (Undo) ile düzenler.
 - **📈 Canlı CPU / RAM & Ağ Hızı Sparkline Monitörü:** Win32 `GetSystemTimes` + `NetworkInterface` üzerinden saniyede bir güncellenen gerçek zamanlı sparkline grafikler ve en çok bellek kullanan ilk 10 işlem tablosu.
 - **⌨️ %100 Çalışma Zamanı Çift Dilli Arayüz (`57/57` Ekran + `CleanerRule` + Tepsi + Temalı Diyaloglar), `SystemAuto` Tema & Tam Erişilebilirlik:** `SystemAuto` (Windows Açık/Koyu modu ile canlı senkronize), `ObsidianNeon`, `MidnightViolet`, `EmeraldMatrix` ve `FluentLight` temalarıyla **57/57 modüler Lazy View**, tüm 20 varsayılan `CleanerRule` kuralı/risk etiketi, enjekte edilebilir tema uyumlu `IUserDialogService` / `ThemedDialogWindow` pencereleri (`TranslateDialogTitle`), Komut Paleti ve Sistem Tepsisi (`Boş` / `Free`) `tr-TR` ve `en-US` arasında anında çevrilir; çoklu monitör güvenli **Pencere Konum Belleği**, Toast bildirimleri, **`F1` Klavye Kısayolları Rehberi** (`Ctrl+K`, `Ctrl+F`, `Ctrl+,`, `Ctrl+1..6`, `F5`, `F1`, `Esc`), buton/checkbox `IsKeyboardFocused` odak halkaları ve **57/57 görünümde tam `AutomationProperties.Name`** ekran okuyucu etiketleri içerir.
-- **📦 ReadyToRun Kurulum, Tedarik Zinciri Güvenliği & Açık Kaynak Standartları:** Merkezi Paket Yönetimi (`Directory.Packages.props` + `Microsoft.Data.Sqlite` `10.0.0`), `AnalysisLevel=latest-recommended` `.NET Analyzers`, `NuGetAudit`, CodeQL analizi, SLSA `attest-build-provenance`, `[LibraryImport]` + `DllImportSearchPath.System32` Win32 çağrıları, 600K PBKDF2 + bellek sıfırlamalı akışlı `FCVAULT2` şifreleme, `VACUUM` öncesi/sonrası SQLite `PRAGMA quick_check` bütünlük denetimi + yedek geri alma, `.bak` kurtarmalı `AtomicFileStorageService` (ayarlar, geçmiş, düzenleyici, snapshot, doluluk tahmini ve CLI/ayar dışa aktarma), arka plan `TickLiveTelemetryAsync`, tam `FluentLight` tema uyumu, `AsyncRelayCommand` + `IDisposable` temizliği, kilitlenmesiz birleşik `SafeProcessRunner`, junction/sistem yolu korumalı öğütücü, `[GeneratedRegex]`, global `DataGrid` geri dönüşümlü sanallaştırması, rotasyonlu/maskeli `ErrorLogService`, yerel `win-x64` & `win-arm64` dağıtımı, `installer/FreeCleaner.iss`, `PublishReadyToRun` derlemesi, otomatik hash'li `FreeCleaner-Winget-Manifests-*.zip`, `LICENSE` (MIT), `SECURITY.md`, `CONTRIBUTING.md`, **141 başarılı test** (`%39` satır kapsamı CI alt eşiğiyle Cobertura), tüm bölümleri iki dilde açan arayüz testi ve CI `-p:TreatWarningsAsErrors=true` ile korunur.
+- **📦 ReadyToRun Kurulum, Tedarik Zinciri Güvenliği & Açık Kaynak Standartları:** Merkezi Paket Yönetimi (`Directory.Packages.props` + `Microsoft.Data.Sqlite` `10.0.0`), `AnalysisLevel=latest-recommended` `.NET Analyzers`, `NuGetAudit`, CodeQL analizi, SLSA `attest-build-provenance`, `[LibraryImport]` + `DllImportSearchPath.System32` Win32 çağrıları, 600K PBKDF2 + bellek sıfırlamalı akışlı `FCVAULT2` şifreleme, `VACUUM` öncesi/sonrası SQLite `PRAGMA quick_check` bütünlük denetimi + yedek geri alma, `.bak` kurtarmalı `AtomicFileStorageService` (ayarlar, geçmiş, düzenleyici, snapshot, doluluk tahmini ve CLI/ayar dışa aktarma), arka plan `TickLiveTelemetryAsync`, tam `FluentLight` tema uyumu, `AsyncRelayCommand` + `IDisposable` temizliği, kilitlenmesiz birleşik `SafeProcessRunner`, junction/sistem yolu korumalı öğütücü, `[GeneratedRegex]`, global `DataGrid` geri dönüşümlü sanallaştırması, rotasyonlu/maskeli `ErrorLogService`, yerel `win-x64` & `win-arm64` dağıtımı, `installer/FreeCleaner.iss`, `PublishReadyToRun` derlemesi, otomatik hash'li `FreeCleaner-Winget-Manifests-*.zip`, `LICENSE` (MIT), `SECURITY.md`, `CONTRIBUTING.md`, **156 başarılı test** (`%40` satır kapsamı CI alt eşiğiyle Cobertura), tüm bölümleri iki dilde açan arayüz testi ve CI `-p:TreatWarningsAsErrors=true` ile korunur.
 
 ### Tüm Modüller (6 Kategori • 57 Araç)
 
@@ -335,7 +347,7 @@ Tüm sürümler için [Değişiklik Günlüğü (CHANGELOG)](CHANGELOG.md).
 - **.NET 10 SDK** (`net10.0-windows`)
 - **Windows 10 / Windows 11 (x64 & ARM64)**
 
-#### Komut Satırı ile Derleme & Test (141 Test + Kapsam)
+#### Komut Satırı ile Derleme & Test (156 Test + Kapsam)
 ```powershell
 dotnet restore FreeCleaner.slnx
 dotnet build FreeCleaner.slnx --configuration Release --no-restore -p:TreatWarningsAsErrors=true
@@ -355,10 +367,10 @@ Hiçbir şey silinmez: diyaloglar otomatik "Hayır"/"İptal" ile yanıtlanır, a
 # İsteğe bağlı ARM64 tek dosya derleme, ReadyToRun x64, USB taşınabilir + Winget manifest önizlemesi:
 .\scripts\Publish-Portable.ps1 -Runtime win-arm64
 .\scripts\Publish-Portable.ps1 -ReadyToRun -IncludePortableFlag -GenerateWingetManifests
-# İsteğe bağlı Inno Setup 6 Windows Kurulum Dosyası (dist/FreeCleaner-Setup-win-x64-v5.2.0.exe):
-ISCC.exe /DMyAppVersion=5.2.0 /DSourceExe=..\artifacts\portable\FreeCleaner.exe installer\FreeCleaner.iss
+# İsteğe bağlı Inno Setup 6 Windows Kurulum Dosyası (dist/FreeCleaner-Setup-win-x64-v5.3.0.exe):
+ISCC.exe /DMyAppVersion=5.3.0 /DSourceExe=..\artifacts\portable\FreeCleaner.exe installer\FreeCleaner.iss
 ```
-Çıktı dosyası `artifacts/portable/FreeCleaner.exe` (veya `artifacts/portable-arm64/FreeCleaner.exe`) konumunda oluşturulur. GitHub üzerinde `v*` (örneğin `git tag -a v5.2.0 -m "FreeCleaner Pro 5.2.0" && git push origin v5.2.0`) etiketi gönderildiğinde `.github/workflows/release.yml` otomatik olarak testleri çalıştırıp `PublishReadyToRun` x64 + yerel ARM64 derlemeleri ve SLSA attestation ile Standart Taşınabilir `.zip` (`win-x64` & `win-arm64`), USB (`portable.flag`) `.zip`, Windows Setup `.exe`, gerçek hash'li `FreeCleaner-Winget-Manifests-*.zip`, `FreeCleaner.exe` ve `SHA256SUMS.txt` dosyasını GitHub Releases sayfasında yayınlar.
+Çıktı dosyası `artifacts/portable/FreeCleaner.exe` (veya `artifacts/portable-arm64/FreeCleaner.exe`) konumunda oluşturulur. GitHub üzerinde `v*` (örneğin `git tag -a v5.3.0 -m "FreeCleaner Pro 5.3.0" && git push origin v5.3.0`) etiketi gönderildiğinde `.github/workflows/release.yml` otomatik olarak testleri çalıştırıp `PublishReadyToRun` x64 + yerel ARM64 derlemeleri ve SLSA attestation ile Standart Taşınabilir `.zip` (`win-x64` & `win-arm64`), USB (`portable.flag`) `.zip`, Windows Setup `.exe`, gerçek hash'li `FreeCleaner-Winget-Manifests-*.zip`, `FreeCleaner.exe` ve `SHA256SUMS.txt` dosyasını GitHub Releases sayfasında yayınlar.
 
 ### Kod İmzalama Politikası (Code signing policy)
 

@@ -1,0 +1,33 @@
+FreeCleaner Pro - Privacy Policy / Gizlilik Politikasi
+
+English
+-------
+FreeCleaner Pro runs entirely on your computer. It has no telemetry, no user accounts, no advertising, and no analytics. It does not collect, sell, or share personal data.
+
+Automatic network request (can be switched off):
+- Update check: At most once a day at startup, FreeCleaner Pro checks GitHub for the latest release (https://api.github.com/repos/erkanbahar/FreeCleaner/releases/latest). Like any web request, this reveals your IP address and application version (in the User-Agent) to GitHub. No other data is sent.
+- To switch it off: Settings -> "Silently check for updates daily on startup".
+
+Network use only when you initiate it:
+- Downloading and installing an update (from GitHub Releases, verified with SHA-256).
+- Winget package updates (Microsoft's winget tool contacts its package sources).
+- Network tools: DNS ping test, local network (ARP table) view, and connection tests.
+
+Data stored on your computer:
+Settings, cleanup history, activity.log, and errors.log are stored locally in %LocalAppData%\FreeCleaner (or the data folder next to FreeCleaner.exe in Portable Mode). Nothing is uploaded anywhere.
+
+---
+
+Turkce
+------
+FreeCleaner Pro tamamen bilgisayarinizda calisir. Telemetri, kullanici hesabi, reklam veya analiz yoktur. Kisisel veri toplamaz, satmaz veya paylasmaz.
+
+Otomatik ag istegi (kapatilabilir):
+- Guncelleme kontrolu: Acilista en fazla gunde bir kez GitHub uzerinden en son surum kontrol edilir. Her web isteginde oldugu gibi IP adresiniz ve uygulama surumu GitHub'a iletilir; baska veri gonderilmez.
+- Kapatmak icin: Ayarlar -> "Acilista gunluk sessiz guncelleme kontrolu yap".
+
+Yalnizca siz baslattiginizda ag kullanimi:
+- Guncelleme indirme/kurma (GitHub Releases, SHA-256 dogrulamali), Winget paket guncelleme ve ag araclari.
+
+Bilgisayarinizda saklanan veriler:
+Ayarlar, temizlik gecmisi, activity.log ve errors.log yalnizca yerelde (%LocalAppData%\FreeCleaner veya tasinabilir modda data klasoru) tutulur ve hicbir yere gonderilmez.

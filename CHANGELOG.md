@@ -6,6 +6,14 @@
 
 ## English
 
+### [5.3.0] - 2026-11-29
+#### Setup Installer & Tag Recovery, Architecture-Aware ARM64 Updater, Winget ARM64, Navigation UX, Safe Background Observation & Blocking Smoke Test
+- **Setup Installer Recovery & Resilient `ISCC.exe` Lookup (`.github/workflows/release.yml`, `installer/PRIVACY.txt`, `installer/FreeCleaner.iss`)**: Resolves `ISCC.exe` across PATH, `Program Files (x86)`, and `Program Files`, passes absolute `/DSourceExe` and `/DOutputDirPath` paths without `/O`, and switches Inno Setup `InfoBeforeFile` to clean plain-text `installer/PRIVACY.txt` (avoiding raw Markdown punctuation).
+- **Architecture-Aware Self-Updater & Winget ARM64 Manifest (`AppUpdateService`, `ErkanBahar.FreeCleanerPro.installer.yaml`)**: Added `targetArchitecture` filtering to `AppUpdateService.SelectPortableReleaseAsset` so `win-arm64` selects `FreeCleaner-Portable-win-arm64-*.zip` instead of overwriting itself with `win-x64` `FreeCleaner.exe` (and `win-x64` skips `arm64` packages), and added the native `Architecture: arm64` portable ZIP entry + `REPLACE_WITH_ARM64_ZIP_SHA256` substitution in `release.yml` and `scripts/Publish-Portable.ps1`.
+- **Top-Bar `←`/`→` Buttons, Remember Last Module & Collapsed Active Dot (`MainWindow.xaml`, `App.xaml`, `SettingsView.xaml`, `MainViewModel.Navigation.cs`)**: Added Fluent `←` / `→` history buttons next to the header breadcrumb, added `RememberLastSection` (`LastActiveSection`) startup restoration in Settings + `CleanerConfigData`, added an accent indicator dot on collapsed sidebar category headers containing the active module, and routed all 40 navigation background tasks through `ObserveBackgroundTask` so async faults are logged cleanly.
+- **`CleanerEngine`, `CleanupPlanSummary` & Accessibility Polish**: Replaced hardcoded `C:\ProgramData` with `SpecialFolder.CommonApplicationData`, added `RecycleBinHelper.MoveFileToRecycleBinWithResult` + `ClassifyShellDeleteError` so locked/access-denied Recycle Bin failures are classified accurately, added `ReparsePoint` + nested age guards in `IsSafeEmptySubdirectoryToDelete`, fixed English singular/plural grammar (`1 file` vs `2 files`), and added missing `AutomationProperties.Name` attributes on new UI controls.
+- **Hardened UI Smoke Test & Raised CI Floor (`SmokeTestRunner.cs`, `dotnet-ci.yml`, `V53UpgradesTests.cs`)**: Isolated smoke-test startup disables Onboarding overlays and automatic update network calls (`HasCompletedOnboarding = true`, `AutoCheckUpdatesOnStartup = false`), enforces `ui-smoke-test` as a blocking CI gate under `-p:TreatWarningsAsErrors=true`, adds **15 new test cases** (**156 / 156 passing**, **`41.50%` line / `29.08%` branch** Cobertura coverage), and raises `$minLineCoverage` from `39.0%` to **`40.0%`**.
+
 ### [5.2.1] - 2026-11-27
 #### Windows Setup Installer Is Attached to Releases Again
 - **Fix: Release Workflow Lost the Installer**: Inno Setup's `/O..\dist` switch is resolved against the working directory, so `FreeCleaner-Setup-win-x64-*.exe` was written outside `dist\` and never uploaded (v5.1.0 and v5.2.0 shipped without it). The workflow now relies on `OutputDirPath` (relative to `installer\FreeCleaner.iss`), stops on ISCC errors and fails if the installer is missing, because releases are immutable.
@@ -131,6 +139,14 @@
 ---
 
 ## Türkçe
+
+### [5.3.0] - 2026-11-29
+#### Kurulum Dosyası & Etiket Kurtarma, ARM64 Uyumlu Güncelleyici, Winget ARM64, Gezinme İyileştirmeleri & Engelleyici Arayüz Testi
+- **Kurulum Dosyası Düzeltmesi & Esnek `ISCC.exe` Bulma (`.github/workflows/release.yml`, `installer/PRIVACY.txt`, `installer/FreeCleaner.iss`)**: `ISCC.exe` yolu PATH, `Program Files (x86)` ve `Program Files` altından çözülüyor; mutlak `/DSourceExe` ve `/DOutputDirPath` yolları `/O` olmadan geçiriliyor ve kurulum öncesi gizlilik metni ham Markdown yerine temiz düz metin `installer/PRIVACY.txt` olarak gösteriliyor.
+- **Mimariye Duyarlı Güncelleyici & Winget ARM64 Desteği (`AppUpdateService`, `ErkanBahar.FreeCleanerPro.installer.yaml`)**: `AppUpdateService.SelectPortableReleaseAsset` artık `targetArchitecture` denetimi yapıyor (`win-arm64` üzerinde yanlışlıkla `win-x64` `FreeCleaner.exe` yerine yerel `FreeCleaner-Portable-win-arm64-*.zip` seçiliyor); Winget manifestine `Architecture: arm64` ve `release.yml` / `Publish-Portable.ps1` içine `REPLACE_WITH_ARM64_ZIP_SHA256` ikamesi eklendi.
+- **Üst Bar `←`/`→` Düğmeleri, Son Modülü Hatırlama & Kapalı Kategori Noktası (`MainWindow.xaml`, `App.xaml`, `SettingsView.xaml`, `MainViewModel.Navigation.cs`)**: Başlık çubuğuna `←` / `→` gezinme düğmeleri, Ayarlar'a `RememberLastSection` (`LastActiveSection`) açılış geri yükleme seçeneği ve kapalı kategori başlıklarında aktif modül göstergesi (`ActiveSectionDot`) eklendi; tüm 40 arka plan gezinme görevi `ObserveBackgroundTask` hata günlüğü sarmalayıcısına alındı.
+- **`CleanerEngine`, `CleanupPlanSummary` & Erişilebilirlik İyileştirmeleri**: Sabit `C:\ProgramData` yolu `SpecialFolder.CommonApplicationData` ile değiştirildi; `RecycleBinHelper.MoveFileToRecycleBinWithResult` + `ClassifyShellDeleteError` ile Geri Dönüşüm hataları doğru sınıflandırıldı; `IsSafeEmptySubdirectoryToDelete` içine `ReparsePoint` ve alt klasör yaş koruması eklendi; İngilizce tekil/çoğul metinleri ve yeni denetimlerin `AutomationProperties.Name` etiketleri tamamlandı.
+- **Sertleştirilmiş Arayüz Testi & Yükseltilmiş CI Alt Eşiği (`SmokeTestRunner.cs`, `dotnet-ci.yml`, `V53UpgradesTests.cs`)**: İzole smoke test başlangıcı ilk kurulum penceresini ve otomatik güncelleme ağ isteğini devre dışı bırakıyor, `ui-smoke-test` işi `-p:TreatWarningsAsErrors=true` ile zorunlu CI kapısı hâline getirildi, **15 yeni test durumu** eklendi (**156 / 156 başarılı**, **`%41.50` satır / `%29.08` dal** Cobertura kapsamı) ve `$minLineCoverage` eşiği `%39.0` → **`%40.0`** olarak yükseltildi.
 
 ### [5.2.1] - 2026-11-27
 #### Windows Kurulum Dosyası Yeniden Sürümlere Ekleniyor

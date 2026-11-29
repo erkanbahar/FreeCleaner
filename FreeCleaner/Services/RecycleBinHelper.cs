@@ -97,14 +97,20 @@ public static partial class RecycleBinHelper
         => MovePathToRecycleBin(filePath);
 
     public static bool MovePathToRecycleBin(string targetPath)
+        => MovePathToRecycleBinWithResult(targetPath).Succeeded;
+
+    public static (bool Succeeded, int ErrorCode) MoveFileToRecycleBinWithResult(string filePath)
+        => MovePathToRecycleBinWithResult(filePath);
+
+    public static (bool Succeeded, int ErrorCode) MovePathToRecycleBinWithResult(string targetPath)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(targetPath))
-                return false;
+                return (false, -1);
 
             if (!File.Exists(targetPath) && !Directory.Exists(targetPath))
-                return false;
+                return (false, -1);
 
             string normalized = targetPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             var fs = new SHFILEOPSTRUCT
@@ -114,11 +120,14 @@ public static partial class RecycleBinHelper
                 fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT
             };
             int ret = SHFileOperation(ref fs);
-            return ret == 0 && !fs.fAnyOperationsAborted;
+            if (ret == 0 && !fs.fAnyOperationsAborted)
+                return (true, 0);
+
+            return (false, fs.fAnyOperationsAborted ? 1223 : ret);
         }
         catch
         {
-            return false;
+            return (false, -1);
         }
     }
 }

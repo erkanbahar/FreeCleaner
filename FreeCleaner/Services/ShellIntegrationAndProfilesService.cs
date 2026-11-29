@@ -459,6 +459,8 @@ public static class ShellIntegrationAndProfilesService
         config.SelectedLanguage = LocalizationService.NormalizeLanguageCode(config.SelectedLanguage);
         if (string.IsNullOrWhiteSpace(config.SelectedTheme))
             config.SelectedTheme = "ObsidianNeon";
+        if (string.IsNullOrWhiteSpace(config.LastActiveSection))
+            config.LastActiveSection = "Dashboard";
 
         return config;
     }

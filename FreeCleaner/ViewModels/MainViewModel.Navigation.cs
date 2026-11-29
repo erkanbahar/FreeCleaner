@@ -9,12 +9,27 @@ public partial class MainViewModel
     private readonly List<string> _navBackHistory = [];
     private readonly List<string> _navForwardHistory = [];
     private bool _isNavigatingHistory;
+    private bool _rememberLastSection;
     private string _activeSection = "Dashboard";
     private List<string> _expandedNavGroups = ["FavoritesExpander", "NavCatCleaningExpander"];
 
     public bool CanNavigateBack => _navBackHistory.Count > 0;
     public bool CanNavigateForward => _navForwardHistory.Count > 0;
     public IReadOnlyList<string> ExpandedNavGroups => _expandedNavGroups;
+
+    public bool RememberLastSection
+    {
+        get => _rememberLastSection;
+        set
+        {
+            if (_rememberLastSection != value)
+            {
+                _rememberLastSection = value;
+                OnPropertyChanged();
+                SaveCurrentSettings();
+            }
+        }
+    }
 
     public string ActiveSection
     {
@@ -33,6 +48,8 @@ public partial class MainViewModel
 
             _activeSection = value;
             NotifyActiveSectionChanged();
+            if (_rememberLastSection)
+                SaveCurrentSettings();
 
             FilteredRulesView.Refresh();
             FilteredFilesView.Refresh();
@@ -183,109 +200,131 @@ public partial class MainViewModel
         CommandManager.InvalidateRequerySuggested();
     }
 
+    public void ObserveBackgroundTask(Task task, string area)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        if (task.IsCompletedSuccessfully)
+            return;
+
+        _ = task.ContinueWith(
+            faulted =>
+            {
+                Exception? root = faulted.Exception?.Flatten().InnerExceptions.Count == 1
+                    ? faulted.Exception.Flatten().InnerExceptions[0]
+                    : faulted.Exception?.Flatten();
+                if (root is null or OperationCanceledException)
+                    return;
+
+                ErrorLogService.Log($"NavLazyLoad:{area}", root);
+            },
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted,
+            TaskScheduler.Default);
+    }
+
     private void TriggerSectionLazyLoad(string activeSection)
     {
         if (activeSection == "Startup" && StartupItems.Count == 0)
             LoadStartupItems();
         else if (activeSection == "Uninstaller" && InstalledApps.Count == 0)
-            _ = LoadInstalledAppsAsync();
+            ObserveBackgroundTask(LoadInstalledAppsAsync(), "Uninstaller");
         else if (activeSection == "Booster")
             LoadTopMemoryProcesses();
         else if (activeSection == "Privacy")
-            _ = RunScanPrivacyTracesAsync();
+            ObserveBackgroundTask(RunScanPrivacyTracesAsync(), "Privacy");
         else if (activeSection == "Network")
         {
-            _ = LoadActiveConnectionsAsync();
+            ObserveBackgroundTask(LoadActiveConnectionsAsync(), "Network");
             LoadHostsEntries();
         }
         else if (activeSection == "TasksAndTree")
         {
-            if (ScheduledTasks.Count == 0) _ = LoadScheduledTasksAsync();
-            if (FolderSpaceItems.Count == 0) _ = RunAnalyzeFolderSpaceTreeAsync();
+            if (ScheduledTasks.Count == 0) ObserveBackgroundTask(LoadScheduledTasksAsync(), "TasksAndTree.Tasks");
+            if (FolderSpaceItems.Count == 0) ObserveBackgroundTask(RunAnalyzeFolderSpaceTreeAsync(), "TasksAndTree.Tree");
         }
         else if (activeSection == "Downloads" && DownloadsAndEmptyItems.Count == 0)
-            _ = RunScanOldInstallersAsync();
+            ObserveBackgroundTask(RunScanOldInstallersAsync(), "Downloads");
         else if (activeSection == "ContextMenu" && ContextMenuEntries.Count == 0)
             LoadContextMenuEntries();
         else if (activeSection == "Services" && OptimizableServices.Count == 0)
-            _ = LoadOptimizableServicesAsync();
+            ObserveBackgroundTask(LoadOptimizableServicesAsync(), "Services");
         else if (activeSection == "SmartPower" && PhysicalDisks.Count == 0)
-            _ = LoadDiskAndPowerAsync();
+            ObserveBackgroundTask(LoadDiskAndPowerAsync(), "SmartPower");
         else if (activeSection == "BrowserExtensions" && BrowserExtensions.Count == 0)
-            _ = LoadBrowserExtensionsAsync();
+            ObserveBackgroundTask(LoadBrowserExtensionsAsync(), "BrowserExtensions");
         else if (activeSection == "DriversUpdates" && DriversAndHotfixes.Count == 0)
-            _ = LoadDriversAndHotfixesAsync();
+            ObserveBackgroundTask(LoadDriversAndHotfixesAsync(), "DriversUpdates");
         else if (activeSection == "PathDoctor" && PathAndShortcutIssues.Count == 0)
-            _ = LoadPathAndShortcutIssuesAsync();
+            ObserveBackgroundTask(LoadPathAndShortcutIssuesAsync(), "PathDoctor");
         else if (activeSection == "CrashLogs" && CrashAndEventLogs.Count == 0)
-            _ = LoadCrashAndEventLogsAsync();
+            ObserveBackgroundTask(LoadCrashAndEventLogsAsync(), "CrashLogs");
         else if (activeSection == "WifiDns" && WifiAndDnsItems.Count == 0)
-            _ = LoadWifiAndDnsAsync();
+            ObserveBackgroundTask(LoadWifiAndDnsAsync(), "WifiDns");
         else if (activeSection == "PackageCaches" && GlobalPackageCaches.Count == 0)
-            _ = LoadGlobalPackageCachesAsync();
+            ObserveBackgroundTask(LoadGlobalPackageCachesAsync(), "PackageCaches");
         else if (activeSection == "RestoreGodMode" && RestorePoints.Count == 0)
-            _ = LoadRestorePointsAsync();
+            ObserveBackgroundTask(LoadRestorePointsAsync(), "RestoreGodMode");
         else if (activeSection == "FileAssoc" && FileAssociations.Count == 0)
-            _ = LoadFileAssociationsAsync();
+            ObserveBackgroundTask(LoadFileAssociationsAsync(), "FileAssoc");
         else if (activeSection == "PortHunter" && ListeningPorts.Count == 0)
-            _ = LoadListeningPortsAsync();
+            ObserveBackgroundTask(LoadListeningPortsAsync(), "PortHunter");
         else if (activeSection == "Bloatware" && AppxBloatwareItems.Count == 0)
-            _ = LoadAppxBloatwareAsync();
+            ObserveBackgroundTask(LoadAppxBloatwareAsync(), "Bloatware");
         else if (activeSection == "DiskBench" && AvailableBenchmarkDrives.Count == 0)
-            _ = LoadBenchmarkDrivesAsync();
+            ObserveBackgroundTask(LoadBenchmarkDrivesAsync(), "DiskBench");
         else if (activeSection == "HardwareSpecs" && HardwareSpecs.Count == 0)
-            _ = LoadHardwareSpecsAsync();
+            ObserveBackgroundTask(LoadHardwareSpecsAsync(), "HardwareSpecs");
         else if (activeSection == "UsbForensics" && UsbHistoryItems.Count == 0)
-            _ = LoadUsbHistoryAsync();
+            ObserveBackgroundTask(LoadUsbHistoryAsync(), "UsbForensics");
         else if (activeSection == "ProcessSecurity" && ProcessSecurityItems.Count == 0)
-            _ = LoadProcessSecurityItemsAsync();
+            ObserveBackgroundTask(LoadProcessSecurityItemsAsync(), "ProcessSecurity");
         else if (activeSection == "BatchRenamer" && BatchRenameItems.Count == 0)
             GenerateBatchRenamePreview();
         else if (activeSection == "NetworkAdapterDoctor" && NetworkAdapters.Count == 0)
-            _ = LoadNetworkAdaptersAsync();
+            ObserveBackgroundTask(LoadNetworkAdaptersAsync(), "NetworkAdapterDoctor");
         else if (activeSection == "FontManager" && InstalledFonts.Count == 0)
-            _ = LoadInstalledFontsAsync();
+            ObserveBackgroundTask(LoadInstalledFontsAsync(), "FontManager");
         else if (activeSection == "ClipboardShield" && ClipboardAuditItems.Count == 0)
             ExecuteInspectClipboardNow();
         else if (activeSection == "AiModelCleaner" && AiModelCaches.Count == 0)
-            _ = LoadAiModelCachesAsync();
+            ObserveBackgroundTask(LoadAiModelCachesAsync(), "AiModelCleaner");
         else if (activeSection == "FirewallBlocker" && FirewallBlockRules.Count == 0)
-            _ = LoadFirewallBlockRulesAsync();
+            ObserveBackgroundTask(LoadFirewallBlockRulesAsync(), "FirewallBlocker");
         else if (activeSection == "Win11Tweaker" && WindowsTweaks.Count == 0)
             LoadWindowsTweaks();
         else if (activeSection == "BitLocker" && VolumeSecurityItems.Count == 0)
-            _ = LoadVolumeSecurityAndMountsAsync();
+            ObserveBackgroundTask(LoadVolumeSecurityAndMountsAsync(), "BitLocker");
         else if (activeSection == "WingetUpdater" && WingetUpgrades.Count == 0)
-            _ = LoadWingetUpgradesAsync();
+            ObserveBackgroundTask(LoadWingetUpgradesAsync(), "WingetUpdater");
         else if (activeSection == "LanScanner" && LanDevices.Count == 0)
-            _ = LoadLanDevicesAsync();
+            ObserveBackgroundTask(LoadLanDevicesAsync(), "LanScanner");
         else if (activeSection == "SqliteOptimizer" && SqliteDatabases.Count == 0)
-            _ = LoadSqliteDatabasesAsync();
+            ObserveBackgroundTask(LoadSqliteDatabasesAsync(), "SqliteOptimizer");
         else if (activeSection == "CredentialSsh" && CredentialsAndSshItems.Count == 0)
-            _ = LoadCredentialsAndSshAsync();
+            ObserveBackgroundTask(LoadCredentialsAndSshAsync(), "CredentialSsh");
         else if (activeSection == "ProcessPriority" && ProcessPriorityItems.Count == 0)
-            _ = LoadProcessPriorityItemsAsync();
+            ObserveBackgroundTask(LoadProcessPriorityItemsAsync(), "ProcessPriority");
         else if (activeSection == "BootPerformance" && BootPerformanceItems.Count == 0)
-            _ = LoadBootPerformanceAsync();
+            ObserveBackgroundTask(LoadBootPerformanceAsync(), "BootPerformance");
         else if (activeSection == "DockerWsl" && DockerAndWslItems.Count == 0)
-            _ = LoadDockerAndWslItemsAsync();
+            ObserveBackgroundTask(LoadDockerAndWslItemsAsync(), "DockerWsl");
         else if (activeSection == "DefenderAuditor" && DefenderAuditItems.Count == 0)
-            _ = LoadDefenderAuditAsync();
+            ObserveBackgroundTask(LoadDefenderAuditAsync(), "DefenderAuditor");
         else if (activeSection == "MonitorGpu" && MonitorAndDisplayItems.Count == 0)
-            _ = LoadMonitorsAndGpuAsync();
+            ObserveBackgroundTask(LoadMonitorsAndGpuAsync(), "MonitorGpu");
         else if (activeSection == "GitRepoCompressor" && GitRepoItems.Count == 0)
-            _ = LoadGitReposAsync();
+            ObserveBackgroundTask(LoadGitReposAsync(), "GitRepoCompressor");
         else if (activeSection == "DiskTreemap" && TreemapNodes.Count == 0)
-            _ = LoadTreemapAsync();
+            ObserveBackgroundTask(LoadTreemapAsync(), "DiskTreemap");
         else if (activeSection == "DeepSpaceRecovery" && DeepSpaceItems.Count == 0)
-            _ = LoadDeepSpaceAsync();
+            ObserveBackgroundTask(LoadDeepSpaceAsync(), "DeepSpaceRecovery");
     }
 
     private void UpdateSectionMonitoring(string activeSection)
     {
         if (activeSection == "LiveMonitor")
         {
-            _ = TickLiveTelemetryAsync();
+            ObserveBackgroundTask(TickLiveTelemetryAsync(), "LiveMonitor");
             if (!_liveTelemetryTimer.IsEnabled)
                 _liveTelemetryTimer.Start();
         }

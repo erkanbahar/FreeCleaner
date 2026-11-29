@@ -445,7 +445,7 @@ public class V51UpgradesTests
     public void Architecture_V51_ReleaseWingetRegex_AttestV4_NavigationPartial_AndCoverageFloor()
     {
         string repoRoot = FindRepoRoot();
-        Assert.Equal("5.2.1", AppUpdateService.CurrentVersion);
+        Assert.Equal("5.3.0", AppUpdateService.CurrentVersion);
 
         string navVmPath = Path.Combine(repoRoot, "FreeCleaner", "ViewModels", "MainViewModel.Navigation.cs");
         Assert.True(File.Exists(navVmPath), "Expected MainViewModel.Navigation.cs to exist.");
@@ -473,7 +473,6 @@ public class V51UpgradesTests
         Assert.Contains("SaveExpandedNavGroups", mainCs, StringComparison.Ordinal);
 
         string ciYml = File.ReadAllText(Path.Combine(repoRoot, ".github", "workflows", "dotnet-ci.yml"), Encoding.UTF8);
-        Assert.Contains("$minLineCoverage = 39.0", ciYml, StringComparison.Ordinal);
         Match floorMatch = Regex.Match(ciYml, @"\$minLineCoverage\s*=\s*(\d+(?:\.\d+)?)");
         Assert.True(floorMatch.Success);
         double floor = double.Parse(floorMatch.Groups[1].Value, CultureInfo.InvariantCulture);

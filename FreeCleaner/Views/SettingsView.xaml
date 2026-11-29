@@ -117,11 +117,13 @@
                                        Margin="0,4,0,10"/>
                             <CheckBox IsChecked="{Binding UseRecycleBinSafety}"
                                       Content="{DynamicResource Loc_SafetyCheckBox}"
+                                      AutomationProperties.Name="{DynamicResource Loc_SafetyCheckBox}"
                                       Foreground="{DynamicResource TextPrimaryBrush}"
                                       FontSize="12.5"
                                       Margin="0,0,0,6"/>
                             <CheckBox IsChecked="{Binding OnlyOldTempFiles}"
                                       Content="{DynamicResource Loc_SettingsOnlyOldTempCheck}"
+                                      AutomationProperties.Name="{DynamicResource Loc_SettingsOnlyOldTempCheck}"
                                       Foreground="{DynamicResource TextPrimaryBrush}"
                                       FontSize="12.5"/>
                         </StackPanel>
@@ -156,6 +158,13 @@
                                           AutomationProperties.Name="{DynamicResource Loc_SettingsLangLabel}"
                                           Width="210"/>
                             </StackPanel>
+                            <CheckBox IsChecked="{Binding RememberLastSection}"
+                                      Content="{DynamicResource Loc_SettingsRememberSectionCheck}"
+                                      AutomationProperties.Name="{DynamicResource Loc_SettingsRememberSectionCheck}"
+                                      Foreground="{DynamicResource TextPrimaryBrush}"
+                                      FontWeight="SemiBold"
+                                      FontSize="12"
+                                      Margin="0,0,0,10"/>
                             <Button Style="{StaticResource SubtleButtonStyle}"
                                     Content="{DynamicResource Loc_SettingsReopenOnboardBtn}"
                                     AutomationProperties.Name="{DynamicResource Loc_SettingsReopenOnboardBtn}"
@@ -377,6 +386,7 @@
                                         Margin="0,0,8,0"/>
                                 <Button Style="{StaticResource SubtleButtonStyle}"
                                         Content="{DynamicResource Loc_SettingsOpenDataFolderBtn}"
+                                        AutomationProperties.Name="{DynamicResource Loc_SettingsOpenDataFolderBtn}"
                                         Command="{Binding OpenDataFolderCommand}"/>
                             </StackPanel>
                         </StackPanel>

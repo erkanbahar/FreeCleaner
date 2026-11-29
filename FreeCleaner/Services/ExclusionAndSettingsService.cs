@@ -43,6 +43,8 @@ public class CleanerConfigData
     public List<CustomCleaningProfile> CustomProfiles { get; set; } = [];
     public bool AutoCheckUpdatesOnStartup { get; set; } = true;
     public string LastUpdateCheckDate { get; set; } = string.Empty;
+    public bool RememberLastSection { get; set; }
+    public string LastActiveSection { get; set; } = "Dashboard";
     public string DevWorkspacePath { get; set; } = string.Empty;
     public string GitWorkspacePath { get; set; } = string.Empty;
 }
@@ -69,6 +71,8 @@ public static class ExclusionAndSettingsService
 
                 data.CustomProfiles ??= [];
                 data.ExpandedNavGroups ??= ["FavoritesExpander", "NavCatCleaningExpander"];
+                if (string.IsNullOrWhiteSpace(data.LastActiveSection))
+                    data.LastActiveSection = "Dashboard";
                 return data;
             }
         }

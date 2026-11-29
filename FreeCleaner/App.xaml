@@ -337,6 +337,7 @@
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <ContentPresenter Grid.Column="0"
                                                                   Content="{Binding Header, RelativeSource={RelativeSource AncestorType=Expander}}"
@@ -344,8 +345,16 @@
                                                                   TextElement.FontSize="11.5"
                                                                   TextElement.FontWeight="Bold"
                                                                   TextElement.Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                <Ellipse x:Name="ActiveSectionDot"
+                                                         Grid.Column="1"
+                                                         Width="7"
+                                                         Height="7"
+                                                         Fill="{DynamicResource AccentBlueBrush}"
+                                                         VerticalAlignment="Center"
+                                                         Margin="6,0,2,0"
+                                                         Visibility="Collapsed"/>
                                                 <TextBlock x:Name="ChevronIcon"
-                                                           Grid.Column="1"
+                                                           Grid.Column="2"
                                                            Text="&#xE76C;"
                                                            FontFamily="Segoe MDL2 Assets"
                                                            FontSize="10"
@@ -366,6 +375,13 @@
                                                 <Setter TargetName="ChevronIcon" Property="Text" Value="&#xE70D;"/>
                                                 <Setter TargetName="ChevronIcon" Property="Foreground" Value="{DynamicResource AccentBlueBrush}"/>
                                             </Trigger>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Expander}}" Value="Active"/>
+                                                    <Condition Binding="{Binding IsExpanded, RelativeSource={RelativeSource AncestorType=Expander}}" Value="False"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter TargetName="ActiveSectionDot" Property="Visibility" Value="Visible"/>
+                                            </MultiDataTrigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </ToggleButton.Template>

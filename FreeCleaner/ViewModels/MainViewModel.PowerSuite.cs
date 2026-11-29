@@ -388,6 +388,8 @@ public partial class MainViewModel
             CustomProfiles = CustomProfiles.ToList(),
             AutoCheckUpdatesOnStartup = _autoCheckUpdatesOnStartup,
             LastUpdateCheckDate = _lastUpdateCheckDate,
+            RememberLastSection = RememberLastSection,
+            LastActiveSection = ActiveSection,
             DevWorkspacePath = _devWorkspacePath,
             GitWorkspacePath = _gitWorkspacePath
         };
@@ -523,6 +525,7 @@ public partial class MainViewModel
             _lastStorageForecastAlertDate = imported.LastStorageForecastAlertDate ?? string.Empty;
             _autoCheckUpdatesOnStartup = imported.AutoCheckUpdatesOnStartup;
             _lastUpdateCheckDate = imported.LastUpdateCheckDate ?? string.Empty;
+            RememberLastSection = imported.RememberLastSection;
             if (!string.IsNullOrWhiteSpace(imported.DevWorkspacePath) && Directory.Exists(imported.DevWorkspacePath))
             {
                 _devWorkspacePath = imported.DevWorkspacePath;

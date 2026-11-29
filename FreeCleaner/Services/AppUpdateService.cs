@@ -2,6 +2,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Security;
+using System.Runtime.InteropServices;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
@@ -52,7 +53,7 @@ public static class AppUpdateService
     {
         Version? v = typeof(AppUpdateService).Assembly.GetName().Version;
         if (v is null)
-            return "5.2.1";
+            return "5.3.0";
 
         return $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}";
     }
@@ -234,10 +235,13 @@ public static class AppUpdateService
     }
 
     public static (string? AssetUrl, string? AssetName, string? ExpectedSha, string? ChecksumsUrl)
-        SelectPortableReleaseAsset(JsonElement root, bool preferUsbPortable = false)
+        SelectPortableReleaseAsset(JsonElement root, bool preferUsbPortable = false, Architecture? targetArchitecture = null)
     {
         if (!root.TryGetProperty("assets", out JsonElement assets) || assets.ValueKind != JsonValueKind.Array)
             return (null, null, null, null);
+
+        Architecture arch = targetArchitecture ?? RuntimeInformation.ProcessArchitecture;
+        bool wantArm64 = arch == Architecture.Arm64;
 
         string? tier1ExeUrl = null, tier1ExeName = null, tier1ExeSha = null;
         string? portableUsbZipUrl = null, portableUsbZipName = null, portableUsbZipSha = null;
@@ -268,6 +272,14 @@ public static class AppUpdateService
             {
                 continue;
             }
+
+            bool isArm64 = name.Contains("arm64", StringComparison.OrdinalIgnoreCase);
+            bool isX64 = name.Contains("x64", StringComparison.OrdinalIgnoreCase) ||
+                         name.Equals("FreeCleaner.exe", StringComparison.OrdinalIgnoreCase);
+            if (wantArm64 && isX64 && !isArm64)
+                continue;
+            if (!wantArm64 && isArm64)
+                continue;
 
             if (name.Equals("FreeCleaner.exe", StringComparison.OrdinalIgnoreCase))
             {

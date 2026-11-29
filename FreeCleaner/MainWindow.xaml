@@ -62,9 +62,27 @@
                                RenderOptions.BitmapScalingMode="HighQuality"
                                VerticalAlignment="Center"/>
                         <TextBlock Text="FREECLEANER" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                        <Border Background="{DynamicResource BgCardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="5" Padding="6,1" Margin="8,0,12,0" VerticalAlignment="Center">
+                        <Border Background="{DynamicResource BgCardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="5" Padding="6,1" Margin="8,0,10,0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding AppVersionDisplay}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBlueBrush}"/>
                         </Border>
+                        <Button Style="{StaticResource SubtleButtonStyle}"
+                                Command="{Binding NavigateBackCommand}"
+                                ToolTip="{DynamicResource Loc_NavBackTip}"
+                                AutomationProperties.Name="{DynamicResource Loc_NavBackTip}"
+                                Padding="6,4"
+                                Margin="0,0,4,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+                        </Button>
+                        <Button Style="{StaticResource SubtleButtonStyle}"
+                                Command="{Binding NavigateForwardCommand}"
+                                ToolTip="{DynamicResource Loc_NavForwardTip}"
+                                AutomationProperties.Name="{DynamicResource Loc_NavForwardTip}"
+                                Padding="6,4"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="&#xE72A;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+                        </Button>
                         <TextBlock Text="›" FontSize="15" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <TextBlock Text="{Binding SectionTitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" MaxWidth="340" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
@@ -1002,12 +1020,14 @@
                                           Foreground="{DynamicResource TextSecondaryBrush}"
                                           FontSize="11"
                                           Cursor="Hand"
+                                          AutomationProperties.Name="{DynamicResource Loc_SafetyCheckBox}"
                                           Content="{DynamicResource Loc_SafetyCheckBox}"/>
                                 <CheckBox IsChecked="{Binding OnlyOldTempFiles}"
                                           Foreground="{DynamicResource TextSecondaryBrush}"
                                           FontSize="11"
                                           Cursor="Hand"
                                           Margin="0,4,0,0"
+                                          AutomationProperties.Name="{DynamicResource Loc_SettingsOnlyOldTempCheck}"
                                           Content="{DynamicResource Loc_SettingsOnlyOldTempCheck}"/>
                                 <Button Style="{StaticResource SubtleButtonStyle}"
                                         Content="{DynamicResource Loc_OpenRecycleBinBtn}"

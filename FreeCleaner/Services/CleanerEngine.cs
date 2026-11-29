@@ -87,10 +87,19 @@ public class CleanerEngine
         return DeleteFailureKind.Other;
     }
 
+    /// <summary>Maps an SHFileOperationW return code to a user-facing reason.</summary>
+    public static DeleteFailureKind ClassifyShellDeleteError(int errorCode) => errorCode switch
+    {
+        32 or 33 => DeleteFailureKind.InUse,
+        5 or 120 => DeleteFailureKind.AccessDenied,
+        _ => DeleteFailureKind.Other
+    };
+
     public static List<CleanerRule> GetDefaultRules()
     {
         string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        string commonAppData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
         string winDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         string userTemp = Path.GetTempPath();
 
@@ -162,7 +171,7 @@ public class CleanerEngine
                 [
                     new ScanTarget(Path.Combine(localAppData, "CrashDumps")),
                     new ScanTarget(Path.Combine(localAppData, "Microsoft", "Windows", "WER")),
-                    new ScanTarget(@"C:\ProgramData\Microsoft\Windows\WER")
+                    new ScanTarget(Path.Combine(commonAppData, "Microsoft", "Windows", "WER"))
                 ]
             },
             new CleanerRule
@@ -781,20 +790,38 @@ public class CleanerEngine
                         }
                         else if (moveToRecycleBinInsteadOfPermanentDelete)
                         {
-                            deleted = RecycleBinHelper.MoveFileToRecycleBin(item.FullPath);
-                            item.Status = deleted
-                                ? LocalizationService.GetText("Geri Dönüşüm'e Taşındı", "Moved to Recycle Bin")
-                                : LocalizationService.GetText("Kilitli / Kullanımda", "Locked / In Use");
-                            if (deleted)
+                            var (moved, shellErr) = RecycleBinHelper.MoveFileToRecycleBinWithResult(item.FullPath);
+                            deleted = moved;
+                            if (moved)
                             {
                                 item.IsCleaned = true;
+                                item.Status = LocalizationService.GetText("Geri Dönüşüm'e Taşındı", "Moved to Recycle Bin");
                             }
                             else
                             {
-                                summary.InUseCount++;
-                                summary.Logs.Add(LocalizationService.GetText(
-                                    $"[ATLANDI] {item.FullPath}: Geri Dönüşüm Kutusu'na taşınamadı.",
-                                    $"[SKIPPED] {item.FullPath}: Could not move to Recycle Bin."));
+                                switch (ClassifyShellDeleteError(shellErr))
+                                {
+                                    case DeleteFailureKind.InUse:
+                                        summary.InUseCount++;
+                                        item.Status = LocalizationService.GetText("Kullanımda", "In Use");
+                                        summary.Logs.Add(LocalizationService.GetText(
+                                            $"[ATLANDI] Kullanımda: {item.FullPath}",
+                                            $"[SKIPPED] In use: {item.FullPath}"));
+                                        break;
+                                    case DeleteFailureKind.AccessDenied:
+                                        summary.AccessDeniedCount++;
+                                        item.Status = LocalizationService.GetText("Yetki Yok (Yönetici Gerekli)", "Access Denied (Admin Required)");
+                                        summary.Logs.Add(LocalizationService.GetText(
+                                            $"[ATLANDI] Yetki yok: {item.FullPath}",
+                                            $"[SKIPPED] Access denied: {item.FullPath}"));
+                                        break;
+                                    default:
+                                        item.Status = LocalizationService.GetText("Atlandı", "Skipped");
+                                        summary.Logs.Add(LocalizationService.GetText(
+                                            $"[ATLANDI] {item.FullPath}: Geri Dönüşüm Kutusu'na taşınamadı (kod {shellErr}).",
+                                            $"[SKIPPED] {item.FullPath}: Could not move to Recycle Bin (code {shellErr})."));
+                                        break;
+                                }
                             }
                         }
                         else
@@ -966,26 +993,60 @@ public class CleanerEngine
         }
     }
 
+    public static bool IsSafeEmptySubdirectoryToDelete(string subDir, TimeSpan keepYoungerThan, DateTime now)
+    {
+        if (string.IsNullOrWhiteSpace(subDir) || !Directory.Exists(subDir))
+            return false;
+
+        try
+        {
+            if ((File.GetAttributes(subDir) & FileAttributes.ReparsePoint) != 0)
+                return false;
+
+            DateTime cutoff = now - keepYoungerThan;
+            if (keepYoungerThan > TimeSpan.Zero && Directory.GetLastWriteTime(subDir) > cutoff)
+                return false;
+
+            var stack = new Stack<string>();
+            stack.Push(subDir);
+            while (stack.Count > 0)
+            {
+                string current = stack.Pop();
+                if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                    return false;
+
+                if (keepYoungerThan > TimeSpan.Zero && Directory.GetLastWriteTime(current) > cutoff)
+                    return false;
+
+                if (Directory.EnumerateFiles(current).Any())
+                    return false;
+
+                foreach (string child in Directory.EnumerateDirectories(current))
+                    stack.Push(child);
+            }
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static void DeleteEmptySubdirectoriesSafe(string rootDir, TimeSpan keepYoungerThan)
     {
         if (string.IsNullOrWhiteSpace(rootDir) || !Directory.Exists(rootDir))
             return;
 
-        DateTime cutoff = DateTime.Now - keepYoungerThan;
+        DateTime now = DateTime.Now;
         try
         {
             foreach (string subDir in Directory.GetDirectories(rootDir))
             {
                 try
                 {
-                    // A freshly created empty folder usually belongs to a program that is still running.
-                    if (keepYoungerThan > TimeSpan.Zero && Directory.GetLastWriteTime(subDir) > cutoff)
-                        continue;
-
-                    if (Directory.GetFiles(subDir, "*", SearchOption.AllDirectories).Length == 0)
-                    {
+                    if (IsSafeEmptySubdirectoryToDelete(subDir, keepYoungerThan, now))
                         Directory.Delete(subDir, recursive: true);
-                    }
                 }
                 catch
                 {
